@@ -106,7 +106,7 @@ export default function BrewForm({ type, latestByType = {}, onSubmit, saving = f
           />
         </Window>
 
-        <Window title="Coffee" className="window--grow">
+        <Window title="Coffee" className="top-window">
           <div className="coffee-grid">
             <div className="field">
               <span className="field-label">Type</span>

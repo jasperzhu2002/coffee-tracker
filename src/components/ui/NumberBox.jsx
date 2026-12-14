@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from 'react';
 
-const PX_PER_STEP = 6; // finger/mouse travel for one step at slow speed
+const PX_PER_STEP = 12; // finger/mouse travel for one step at slow speed (12 = half as sensitive as 6)
 const DRAG_THRESHOLD = 5; // px of movement before a press counts as a drag
 const MAX_ACCEL = 10;
 

@@ -62,13 +62,9 @@ p {
   margin: 0;
 }
 
+/* No focus outline anywhere: a selected field or button shows no dashed box. */
+:focus,
 :focus-visible {
-  outline: 3px dashed var(--rust);
-  outline-offset: 2px;
-}
-
-/* Cards get focus back when the details modal closes; don't outline them. */
-.card:focus-visible {
   outline: none;
 }
 
@@ -1058,4 +1054,24 @@ html.no-scroll body {
 .page--fixed .bloom-reserve {
   height: calc(var(--missing-blooms) * (var(--sm-box) + var(--bloom-gap)));
   margin-top: calc(-1 * var(--form-gap));
+}
+
+/*
+ * Coffee (both tabs) and Water (filter) are one fixed height, so Grinder and Coffee
+ * match between Filter and Espresso. The leftover room goes to Pour / Extraction.
+ */
+.page--fixed {
+  --top-box: clamp(52px, calc(52px + var(--s) * 0.0714), 62px);
+}
+
+.top-window .number-box,
+.top-window .type-box {
+  height: var(--top-box);
+  min-height: 0;
+  flex: none;
+}
+
+/* Pour fills the spare height and spreads its rows out evenly. */
+.pour-window .stack-xs {
+  justify-content: space-between;
 }

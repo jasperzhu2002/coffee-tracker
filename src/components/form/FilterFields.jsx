@@ -17,7 +17,7 @@ export default function FilterFields({ values, onChange, doseGrams }) {
     <>
       <Window
         title="Water"
-        className="window--grow"
+        className="top-window"
         aside={
           <>
             Ratio <strong>{formatRatio(doseGrams, values.waterGrams)}</strong>
@@ -42,7 +42,7 @@ export default function FilterFields({ values, onChange, doseGrams }) {
         </div>
       </Window>
 
-      <Window title="Pour">
+      <Window title="Pour" className="window--grow pour-window">
         <div className="stack-xs">
           <ChipGroup
             label="Bloom"
