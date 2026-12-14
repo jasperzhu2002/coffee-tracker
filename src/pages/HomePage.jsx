@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import ModeToggle from '../components/ModeToggle';
 import BrewList from '../components/BrewList';
@@ -7,7 +7,7 @@ import { BREW_TYPES, isBrewType } from '../constants/brewTypes';
 import { useBrews } from '../state/BrewsContext';
 
 export default function HomePage() {
-  const { brews, loading, error, clearError, reload, deleteBrew } = useBrews();
+  const { brews, loading, error, clearError, deleteBrew } = useBrews();
   const [params, setParams] = useSearchParams();
   const mode = isBrewType(params.get('mode')) ? params.get('mode') : BREW_TYPES.FILTER;
   const [selectedId, setSelectedId] = useState(null);
@@ -22,22 +22,22 @@ export default function HomePage() {
 
   const selectedBrew = brews.find((b) => b.id === selectedId);
 
+  // With no Dismiss button, errors from saving notes or deleting (brews still shown) fade on their own.
+  useEffect(() => {
+    if (!error || brews.length === 0) return undefined;
+    const timer = setTimeout(clearError, 5000);
+    return () => clearTimeout(timer);
+  }, [error, brews.length, clearError]);
+
   return (
     <div className="page">
       <ModeToggle value={mode} onChange={(m) => setParams({ mode: m }, { replace: true })} />
 
       <main className="page-body">
         {error && (
-          <div className="status-msg status-msg--error" role="alert">
-            <span>{error}</span>
-            <button
-              type="button"
-              className="status-action"
-              onClick={() => (brews.length === 0 ? reload() : clearError())}
-            >
-              {brews.length === 0 ? 'Retry' : 'Dismiss'}
-            </button>
-          </div>
+          <p className="status-msg status-msg--error" role="alert">
+            {error}
+          </p>
         )}
         {loading && brews.length === 0 ? (
           <p className="status-msg">Loading brews…</p>

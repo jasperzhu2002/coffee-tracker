@@ -4,6 +4,7 @@ import { config } from 'dotenv';
 import express from 'express';
 import brews from '../api/brews.js';
 import brewById from '../api/brews/[id].js';
+import login from '../api/login.js';
 
 config({ path: '.env.local', quiet: true });
 
@@ -17,6 +18,7 @@ const withParams = (handler) => (req, res) => {
   return handler(req, res);
 };
 
+app.all('/api/login', login);
 app.all('/api/brews', brews);
 app.all('/api/brews/:id', withParams(brewById));
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));

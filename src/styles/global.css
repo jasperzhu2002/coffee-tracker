@@ -113,6 +113,29 @@ p {
   flex-direction: column;
 }
 
+/*
+ * Add screens: exactly the visible screen, never scrollable.
+ * dvh is the height you can see right now, so it already leaves out Chrome's URL bar;
+ * since the page can't scroll, the bar never hides and the height never changes.
+ */
+html.no-scroll,
+html.no-scroll body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.page--fixed {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.page--fixed .brew-form,
+.page--fixed .form-body {
+  min-height: 0;
+}
+
 /* The add screens are packed tight so every setting fits on one phone screen. */
 .form-body {
   display: flex;
@@ -767,23 +790,9 @@ p {
   text-align: center;
 }
 
+/* Errors are plain text: no box, no button. */
 .status-msg--error {
-  border: var(--border);
-  background: var(--paper);
-  box-shadow: var(--shadow-sm);
   color: var(--rust);
-  justify-content: space-between;
-  text-align: left;
-}
-
-.status-action {
-  flex-shrink: 0;
-  padding: 4px 10px;
-  border: 2px solid var(--ink);
-  background: var(--bg);
-  font-weight: 800;
-  text-transform: uppercase;
-  cursor: pointer;
 }
 
 /* ---------- Detail modal -------------------------------------------------- */
@@ -918,4 +927,135 @@ p {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* ---------- Login ---------------------------------------------------------- */
+
+.login-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+}
+
+/* ---------- Add screens on short phones ----------------------------------
+ * Sizes shrink with the visible height (dvh) so the whole form, three blooms
+ * included, fits without scrolling: full size from 780px tall, smallest at 640px.
+ * --s is how far the screen is above 640px; each size is min + --s * (max - min) / 140.
+ */
+
+.page--fixed {
+  --s: calc(100dvh - 640px);
+  --sm-box: clamp(22px, calc(22px + var(--s) * 0.0714), 32px);
+  --bloom-gap: clamp(3px, calc(3px + var(--s) * 0.0143), 5px);
+  --form-gap: clamp(5px, calc(5px + var(--s) * 0.0214), 8px);
+}
+
+.page--fixed .tabbar {
+  padding-top: calc(clamp(3px, calc(3px + var(--s) * 0.0357), 8px) + env(safe-area-inset-top));
+}
+
+.page--fixed .tab {
+  padding-top: clamp(4px, calc(4px + var(--s) * 0.0214), 7px);
+  padding-bottom: clamp(3px, calc(3px + var(--s) * 0.0214), 6px);
+  line-height: 1.2;
+}
+
+.page--fixed .tab[aria-selected='true'] {
+  padding-top: clamp(6px, calc(6px + var(--s) * 0.0286), 10px);
+}
+
+.page--fixed .form-body {
+  gap: var(--form-gap);
+  padding-top: clamp(5px, calc(5px + var(--s) * 0.0357), 10px);
+  padding-bottom: 0;
+}
+
+.page--fixed .window-titlebar {
+  padding-top: clamp(1px, calc(1px + var(--s) * 0.0214), 4px);
+  padding-bottom: clamp(1px, calc(1px + var(--s) * 0.0214), 4px);
+}
+
+.page--fixed .window-body {
+  padding: clamp(3px, calc(3px + var(--s) * 0.0214), 6px) 9px clamp(4px, calc(4px + var(--s) * 0.0357), 9px);
+}
+
+.page--fixed .field {
+  gap: clamp(1px, calc(1px + var(--s) * 0.0214), 4px);
+}
+
+.page--fixed .text-input {
+  padding-top: clamp(2px, calc(2px + var(--s) * 0.0214), 5px);
+  padding-bottom: clamp(2px, calc(2px + var(--s) * 0.0214), 5px);
+}
+
+.page--fixed .pill-input {
+  padding-top: clamp(0px, calc(var(--s) * 0.0143), 2px);
+  padding-bottom: clamp(0px, calc(var(--s) * 0.0143), 2px);
+}
+
+.page--fixed .type-box {
+  padding-top: clamp(2px, calc(2px + var(--s) * 0.0143), 4px);
+  padding-bottom: clamp(3px, calc(3px + var(--s) * 0.0286), 7px);
+}
+
+.page--fixed .number-field--lg .number-box {
+  min-height: clamp(34px, calc(34px + var(--s) * 0.1286), 52px);
+}
+
+.page--fixed .number-field--md .number-box {
+  min-height: clamp(36px, calc(36px + var(--s) * 0.1714), 60px);
+}
+
+.page--fixed .number-field--sm .number-box {
+  min-height: var(--sm-box);
+}
+
+.page--fixed .number-input {
+  font-size: clamp(20px, calc(20px + var(--s) * 0.0429), 26px);
+}
+
+.page--fixed .number-field--sm .number-input {
+  padding-top: 0;
+  padding-bottom: 0;
+  font-size: clamp(15px, calc(15px + var(--s) * 0.0214), 18px);
+}
+
+.page--fixed .stack-xs {
+  gap: clamp(3px, calc(3px + var(--s) * 0.0286), 7px);
+}
+
+.page--fixed .bloom-grid {
+  row-gap: var(--bloom-gap);
+}
+
+.page--fixed .chip {
+  padding-top: clamp(0px, calc(var(--s) * 0.0214), 3px);
+  padding-bottom: clamp(0px, calc(var(--s) * 0.0214), 3px);
+}
+
+/* Tighter line boxes on the add screen: titles, labels, chips and text fields. */
+.page--fixed .window-titlebar,
+.page--fixed .field-label,
+.page--fixed .chip,
+.page--fixed .text-input,
+.page--fixed .pill-input,
+.page--fixed .bloom-index {
+  line-height: 1.2;
+}
+
+.page--fixed .page-footer {
+  padding-top: clamp(4px, calc(4px + var(--s) * 0.0286), 8px);
+  padding-bottom: calc(clamp(6px, calc(6px + var(--s) * 0.0429), 12px) + env(safe-area-inset-bottom));
+}
+
+.page--fixed .page-footer .btn {
+  min-height: clamp(36px, calc(36px + var(--s) * 0.0857), 48px);
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.page--fixed .bloom-reserve {
+  height: calc(var(--missing-blooms) * (var(--sm-box) + var(--bloom-gap)));
+  margin-top: calc(-1 * var(--form-gap));
 }
