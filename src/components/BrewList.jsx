@@ -32,7 +32,14 @@ export default function BrewList({ brews, mode, onSelect, onDelete }) {
             <SwipeToDelete
               open={openId === brew.id}
               onOpenChange={(isOpen) => setOpenId(isOpen ? brew.id : null)}
-              onDelete={() => onDelete(brew.id)}
+              onDelete={() => {
+                // Native browser dialog (the system alert on iOS), not an in-app pop-up.
+                if (window.confirm('Deletions are final. Are you sure you want to delete this brew?')) {
+                  onDelete(brew.id);
+                } else {
+                  setOpenId(null);
+                }
+              }}
               label={coffeeName(brew)}
             >
               <Card brew={brew} onClick={() => onSelect(brew.id)} />

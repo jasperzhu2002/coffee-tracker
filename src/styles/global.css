@@ -624,7 +624,8 @@ html.no-scroll body {
   transition: transform 60ms ease, box-shadow 60ms ease;
 }
 
-.card:active {
+/* Pressed look: set by SwipeToDelete on a tap only, so a swipe slides without pressing. */
+.swipe-content--pressed .card {
   box-shadow: 1px 1px 0 var(--ink);
   transform: translate(3px, 3px);
 }
@@ -1071,7 +1072,31 @@ html.no-scroll body {
   flex: none;
 }
 
-/* Pour fills the spare height and spreads its rows out evenly. */
-.pour-window .stack-xs {
-  justify-content: space-between;
+/*
+ * Pour fills the spare height by making its rows taller, not by spacing them out:
+ * gaps stay as they were, and chips and number boxes grow to share the room.
+ */
+.pour-window .stack-xs > * {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.pour-window .stack-xs > .bloom-grid {
+  flex-grow: var(--bloom-count, 1); /* each bloom row grows like one chip row */
+}
+
+.pour-window .chip-field--inline,
+.pour-window .number-field--inline {
+  align-items: stretch;
+}
+
+.pour-window .chip-field--inline .field-label,
+.pour-window .number-field--inline .field-label,
+.pour-window .bloom-index {
+  align-self: center;
+}
+
+.pour-window .bloom-grid {
+  grid-auto-rows: 1fr;
+  align-items: stretch;
 }

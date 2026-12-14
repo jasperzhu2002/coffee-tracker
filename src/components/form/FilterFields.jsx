@@ -54,7 +54,7 @@ export default function FilterFields({ values, onChange, doseGrams }) {
             allowDeselect={false}
           />
 
-          <div className="bloom-grid">
+          <div className="bloom-grid" style={{ '--bloom-count': values.bloomCount }}>
             {values.blooms.slice(0, values.bloomCount).map((bloom, i) => (
               <Fragment key={i}>
                 <span className="bloom-index" aria-hidden="true">

@@ -6,6 +6,10 @@ const GAP = 12;
 const OPEN_X = -(ACTION_W + GAP);
 /** Pixels of movement before we decide between a horizontal swipe and a vertical scroll. */
 const SLOP = 8;
+/** A press only shows once the finger has stayed put this long, so a swipe never shows it. */
+const PRESS_DELAY_MS = 90;
+/** How long a quick tap (released before PRESS_DELAY_MS) shows the press. */
+const TAP_FLASH_MS = 120;
 
 function TrashIcon() {
   return (
@@ -29,6 +33,16 @@ export default function SwipeToDelete({ open, onOpenChange, onDelete, label, chi
   const gesture = useRef(null); // { x, y, mode: 'pending' | 'swipe' | 'scroll', offset }
   const swallowClick = useRef(false);
   const [dragX, setDragX] = useState(null); // offset while dragging, null otherwise
+  const [pressed, setPressed] = useState(false); // card pushed down (taps only, never swipes)
+  const pressTimer = useRef(null);
+
+  const clearPress = () => {
+    clearTimeout(pressTimer.current);
+    pressTimer.current = null;
+    setPressed(false);
+  };
+
+  useEffect(() => () => clearTimeout(pressTimer.current), []);
 
   // Close when the user touches anywhere outside this row.
   useEffect(() => {
@@ -46,6 +60,9 @@ export default function SwipeToDelete({ open, onOpenChange, onDelete, label, chi
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     gesture.current = { x: e.clientX, y: e.clientY, mode: 'pending', offset: baseX };
     swallowClick.current = false;
+    clearTimeout(pressTimer.current);
+    // Tapping an open row just closes it, so no press there.
+    if (!open) pressTimer.current = setTimeout(() => setPressed(true), PRESS_DELAY_MS);
   }
 
   function handlePointerMove(e) {
@@ -56,6 +73,7 @@ export default function SwipeToDelete({ open, onOpenChange, onDelete, label, chi
 
     if (g.mode === 'pending') {
       if (Math.abs(dx) < SLOP && Math.abs(dy) < SLOP) return;
+      clearPress(); // it's a swipe or a scroll, not a tap
       if (Math.abs(dy) >= Math.abs(dx)) {
         g.mode = 'scroll';
         return;
@@ -74,6 +92,14 @@ export default function SwipeToDelete({ open, onOpenChange, onDelete, label, chi
   function handlePointerUp() {
     const g = gesture.current;
     gesture.current = null;
+    if (g?.mode === 'pending' && !open) {
+      // A tap: show the press briefly even if it was released before the delay.
+      clearTimeout(pressTimer.current);
+      setPressed(true);
+      pressTimer.current = setTimeout(() => setPressed(false), TAP_FLASH_MS);
+      return;
+    }
+    clearPress();
     if (g?.mode !== 'swipe') return;
     swallowClick.current = true;
     onOpenChange(g.offset < OPEN_X * 0.4);
@@ -117,12 +143,15 @@ export default function SwipeToDelete({ open, onOpenChange, onDelete, label, chi
         <TrashIcon />
       </button>
       <div
-        className={`swipe-content${settling ? ' swipe-content--settle' : ''}`}
+        className={`swipe-content${settling ? ' swipe-content--settle' : ''}${pressed ? ' swipe-content--pressed' : ''}`}
         style={{ transform: x ? `translateX(${x}px)` : undefined }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
+        onPointerCancel={() => {
+          clearPress();
+          handlePointerUp();
+        }}
         onClickCapture={handleClickCapture}
       >
         {children}
