@@ -1,0 +1,921 @@
+/* ==========================================================================
+   Coffee Tracker — retro "desktop window" look, cream + brown, mobile-first
+   ========================================================================== */
+
+:root {
+  /* Palette */
+  --bg: #f3e7d3;        /* page cream */
+  --paper: #fff9ee;     /* inputs, cards */
+  --panel: #e8d5b7;     /* window bodies */
+  --latte: #c8a27a;     /* folds, chips */
+  --brown: #7a4a2a;     /* title bars, primary buttons */
+  --ink: #3a2417;       /* borders, shadows, text */
+  --muted: #8a6a52;
+  --rust: #b5532b;
+  --pink: #e0628e;      /* swipe-to-delete */
+
+  /* Retro edges */
+  --border-w: 2.5px;
+  --border: var(--border-w) solid var(--ink);
+  --shadow: 4px 4px 0 var(--ink);
+  --shadow-sm: 2px 2px 0 var(--ink);
+  --radius: 4px;
+
+  --font: 'IBM Plex Mono', 'SF Mono', ui-monospace, Menlo, Consolas, 'Courier New', monospace;
+  --page-x: 16px;
+  --label-col: 84px; /* left label column for inline rows */
+  --dogear-bg: var(--bg);
+  --dogear-size: 18px;
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 3px dashed var(--rust);
+  outline-offset: 2px;
+}
+
+/* Cards get focus back when the details modal closes; don't outline them. */
+.card:focus-visible {
+  outline: none;
+}
+
+/* ---------- Shell: phone-width column, centered on larger screens -------- */
+
+.app-shell {
+  max-width: 430px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: var(--bg);
+}
+
+@media (min-width: 480px) {
+  .app-shell {
+    border-left: var(--border);
+    border-right: var(--border);
+  }
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.page-body {
+  flex: 1;
+  padding: 16px var(--page-x) 8px;
+}
+
+.page-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  padding: 8px var(--page-x) calc(12px + env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, transparent, var(--bg) 10px);
+}
+
+.brew-form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+/* The add screens are packed tight so every setting fits on one phone screen. */
+.form-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  padding-bottom: 2px;
+}
+
+.stack-sm {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stack-xs {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* ---------- Folder tabs (Filter | Espresso) ------------------------------ */
+
+.tabbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: calc(8px + env(safe-area-inset-top)) var(--page-x) 0;
+  background: var(--bg);
+  border-bottom: var(--border);
+}
+
+.tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.tab {
+  position: relative;
+  margin-bottom: calc(-1 * var(--border-w));
+  padding: 7px 18px 6px;
+  border: var(--border);
+  border-radius: 10px 10px 0 0;
+  background: var(--latte);
+  color: var(--ink);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.tab[aria-selected='true'] {
+  z-index: 1;
+  padding-top: 10px;
+  background: var(--bg);
+  border-bottom-color: var(--bg);
+}
+
+.tabbar-trailing {
+  padding-bottom: 7px;
+}
+
+.back-link {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+/* ---------- Boxes, windows, the folded corner ---------------------------- */
+
+.box {
+  background: var(--paper);
+  border: var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Bottom-right dog-ear, as in the wireframes. Covers the border corner. */
+.dogear {
+  position: relative;
+}
+
+.dogear::after {
+  content: '';
+  position: absolute;
+  right: calc(-1 * var(--border-w));
+  bottom: calc(-1 * var(--border-w));
+  width: var(--dogear-size);
+  height: var(--dogear-size);
+  pointer-events: none;
+  background: linear-gradient(
+    to top left,
+    var(--dogear-bg) 0 50%,
+    var(--ink) 50% calc(50% + 2.5px),
+    var(--latte) calc(50% + 2.5px)
+  );
+}
+
+.window {
+  background: var(--panel);
+  border: var(--border);
+  box-shadow: var(--shadow);
+  --dogear-bg: var(--panel);
+}
+
+.window-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 10px;
+  background: var(--brown);
+  border-bottom: var(--border);
+  color: var(--bg);
+}
+
+.window-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.window-aside {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.window-aside strong {
+  margin-left: 4px;
+  font-size: 12px;
+  opacity: 1;
+}
+
+.window-body {
+  padding: 6px 9px 9px;
+}
+
+/* Windows that stretch to fill the add screen; their boxes grow with them. */
+.window--grow {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.window--grow > .window-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.window--grow > .window-body > *,
+.window--grow .stack-sm > .field {
+  flex: 1;
+}
+
+.extraction-window {
+  flex-grow: 3;
+}
+
+/* Empty room for blooms not picked yet (cancels the 8px form gap when none). */
+.bloom-reserve {
+  flex: none;
+  height: calc(var(--missing-blooms) * (clamp(28px, 4dvh, 32px) + 5px));
+  margin-top: -8px;
+}
+
+/* ---------- Form fields --------------------------------------------------- */
+
+.field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.text-input,
+.pill-input {
+  width: 100%;
+  border: var(--border);
+  background: var(--paper);
+  box-shadow: var(--shadow-sm);
+  font-size: 14px;
+}
+
+.text-input {
+  padding: 5px 12px;
+  border-radius: 12px;
+}
+
+.pill-input {
+  padding: 2px 8px;
+  border-width: 2px;
+  border-radius: 999px;
+  background: var(--panel);
+  box-shadow: none;
+  font-size: 13px;
+}
+
+.text-input::placeholder,
+.pill-input::placeholder,
+.number-input::placeholder,
+.notes-input::placeholder {
+  color: var(--muted);
+  opacity: 0.75;
+}
+
+.coffee-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 10px;
+}
+
+.type-box {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 4px 5px 7px;
+}
+
+/* Number boxes: tap to type, drag up/down to change */
+
+.number-box {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  cursor: ns-resize;
+  touch-action: none; /* a finger drag changes the value instead of scrolling */
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color 80ms ease;
+}
+
+.number-box.is-dragging {
+  background: #fff3dc;
+  box-shadow: var(--shadow-sm), inset 0 0 0 2px var(--rust);
+}
+
+.number-box:not(:focus-within) .number-input {
+  pointer-events: none; /* the box handles taps and drags until you're typing */
+}
+
+.number-field--lg .number-box {
+  min-height: clamp(42px, 6.2dvh, 52px);
+}
+
+.number-field--md .number-box {
+  min-height: clamp(44px, 7dvh, 60px);
+}
+
+.number-field--sm .number-box {
+  min-height: clamp(28px, 4dvh, 32px);
+  --dogear-size: 12px;
+}
+
+.number-input {
+  width: 100%;
+  min-width: 0;
+  padding: 4px 8px;
+  border: 0;
+  background: transparent;
+  text-align: center;
+  font-weight: 800;
+  font-size: 26px;
+  line-height: 1;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.number-field--md .number-input {
+  font-size: 24px;
+}
+
+.number-field--sm .number-input {
+  padding: 2px 6px;
+  font-size: 18px;
+}
+
+.number-input:focus {
+  outline: none;
+}
+
+.number-box:focus-within {
+  background: #fffdf7;
+  box-shadow: var(--shadow-sm), inset 0 0 0 2px var(--latte);
+}
+
+.number-input::-webkit-outer-spin-button,
+.number-input::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.number-unit {
+  position: absolute;
+  top: 3px;
+  right: 6px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.number-field--sm .number-unit {
+  top: 1px;
+  right: 4px;
+  font-size: 10px;
+}
+
+.number-field--inline {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.number-field--inline .field-label {
+  flex: 0 0 var(--label-col);
+}
+
+/* Bloom rows: one row of water | time per bloom */
+
+.bloom-grid {
+  display: grid;
+  grid-template-columns: var(--label-col) 1fr 1fr;
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 5px;
+}
+
+.bloom-index {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  text-align: right;
+  padding-right: 4px;
+}
+
+/* Chips */
+
+.chip-group {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.chip-field--inline {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.chip-field--inline .field-label {
+  flex: 0 0 var(--label-col);
+}
+
+.chip-field--inline .chip-group {
+  flex: 1;
+}
+
+.chip-group--compact {
+  display: flex;
+  gap: 8px;
+}
+
+.chip-group--compact .chip {
+  width: 38px;
+}
+
+.chip {
+  padding: 3px 2px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--latte);
+  box-shadow: var(--shadow-sm);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 60ms ease, box-shadow 60ms ease;
+}
+
+.chip[aria-checked='true'] {
+  background: var(--brown);
+  color: var(--bg);
+  box-shadow: none;
+  transform: translate(2px, 2px);
+}
+
+/* ---------- Buttons ------------------------------------------------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 10px 18px;
+  border: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 60ms ease, box-shadow 60ms ease;
+}
+
+.btn:active:not(:disabled) {
+  box-shadow: 1px 1px 0 var(--ink);
+  transform: translate(3px, 3px);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.btn-primary {
+  background: var(--brown);
+  color: var(--bg);
+}
+
+.btn-secondary {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.icon-btn {
+  display: grid;
+  width: 26px;
+  height: 22px;
+  place-items: center;
+  border: 2px solid var(--ink);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* ---------- Homepage cards ------------------------------------------------ */
+
+.brew-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  width: 100%;
+  min-height: 150px;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 14px 18px;
+  border: var(--border);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 60ms ease, box-shadow 60ms ease;
+}
+
+.card:active {
+  box-shadow: 1px 1px 0 var(--ink);
+  transform: translate(3px, 3px);
+}
+
+.card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.card-tag {
+  padding: 2px 8px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--latte);
+  color: var(--ink);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.card-title {
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.card-stats {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  border: 2px solid var(--ink);
+  background: var(--panel);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 6px 7px;
+  min-width: 0;
+}
+
+.stat + .stat {
+  border-left: 2px dashed var(--muted);
+}
+
+.stat-label {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.stat-value {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-notes {
+  display: -webkit-box;
+  overflow: hidden;
+  padding-right: 18px;
+  color: var(--muted);
+  font-size: 13px;
+  font-style: italic;
+  white-space: pre-line; /* keep the line breaks from multi-line notes */
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.empty {
+  padding: 28px 18px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.empty-title {
+  margin-bottom: 6px;
+  color: var(--ink);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+/* ---------- Swipe-to-delete rows ----------------------------------------- */
+
+/* Clips the card as it slides left, out to the page edge; right/bottom padding keeps the shadow. */
+.swipe-row {
+  position: relative;
+  overflow: hidden;
+  margin: 0 -6px -6px calc(-1 * var(--page-x));
+  padding: 0 6px 6px var(--page-x);
+}
+
+.swipe-content {
+  position: relative;
+  z-index: 1;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.swipe-content--settle {
+  transition: transform 180ms ease;
+}
+
+.swipe-action {
+  position: absolute;
+  top: 0;
+  right: 6px;
+  bottom: 6px;
+  display: grid;
+  place-items: center;
+  border: var(--border);
+  background: var(--pink);
+  box-shadow: var(--shadow);
+  color: #fff;
+  cursor: pointer;
+}
+
+.swipe-action--settle {
+  transition: opacity 180ms ease, visibility 180ms;
+}
+
+.swipe-action:active {
+  box-shadow: 1px 1px 0 var(--ink);
+  transform: translate(3px, 3px);
+}
+
+/* ---------- Status messages ----------------------------------------------- */
+
+.status-msg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.status-msg--error {
+  border: var(--border);
+  background: var(--paper);
+  box-shadow: var(--shadow-sm);
+  color: var(--rust);
+  justify-content: space-between;
+  text-align: left;
+}
+
+.status-action {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border: 2px solid var(--ink);
+  background: var(--bg);
+  font-weight: 800;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+/* ---------- Detail modal -------------------------------------------------- */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
+  background: rgba(58, 36, 23, 0.55);
+  animation: fade-in 120ms ease-out;
+}
+
+.modal {
+  display: flex;
+  width: 100%;
+  max-width: 390px;
+  max-height: 100%;
+  flex-direction: column;
+  box-shadow: 6px 6px 0 var(--ink);
+  animation: pop-in 140ms ease-out;
+}
+
+.modal:focus {
+  outline: none;
+}
+
+.modal .window-titlebar {
+  padding: 7px 12px;
+}
+
+.modal-body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 12px 16px;
+}
+
+.modal-subtitle {
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.modal-footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 12px 12px 16px;
+  border-top: 2px dashed var(--muted);
+}
+
+.detail-section + .detail-section {
+  margin-top: 14px;
+}
+
+.detail-heading {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.detail-list {
+  margin: 0;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 10px;
+}
+
+.detail-row + .detail-row {
+  border-top: 1px dashed var(--latte);
+}
+
+.detail-row dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.detail-row dd {
+  margin: 0;
+  font-weight: 700;
+  font-size: 13px;
+  text-align: right;
+}
+
+.notes-input {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: var(--border);
+  border-radius: 12px;
+  background: var(--paper);
+  box-shadow: var(--shadow-sm);
+  font-size: 15px;
+  resize: vertical;
+}
+
+.notes-input:read-only {
+  background: var(--panel);
+  box-shadow: none;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
