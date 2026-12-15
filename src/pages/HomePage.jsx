@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import ModeToggle from '../components/ModeToggle';
 import BrewList from '../components/BrewList';
 import BrewDetailModal from '../components/BrewDetailModal';
@@ -10,7 +10,9 @@ export default function HomePage() {
   const { brews, loading, error, clearError, deleteBrew } = useBrews();
   const [params, setParams] = useSearchParams();
   const mode = isBrewType(params.get('mode')) ? params.get('mode') : BREW_TYPES.FILTER;
-  const [selectedId, setSelectedId] = useState(null);
+  // Coming back from editing a brew reopens its note.
+  const location = useLocation();
+  const [selectedId, setSelectedId] = useState(location.state?.openBrewId ?? null);
 
   const visibleBrews = useMemo(
     () =>

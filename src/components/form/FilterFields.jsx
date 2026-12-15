@@ -3,9 +3,8 @@ import Window from '../ui/Window';
 import NumberBox from '../ui/NumberBox';
 import ChipGroup from '../ui/ChipGroup';
 import { BLOOM_COUNTS, DRAG, MAX_BLOOMS, POUR_MOTIONS, POUR_TYPES, dragProps } from '../../constants/brewTypes';
-import { formatRatio } from '../../utils/format';
 
-export default function FilterFields({ values, onChange, doseGrams }) {
+export default function FilterFields({ values, onChange }) {
   const set = (name) => (value) => onChange(name, value);
   const setBloom = (index, key) => (value) =>
     onChange(
@@ -15,15 +14,7 @@ export default function FilterFields({ values, onChange, doseGrams }) {
 
   return (
     <>
-      <Window
-        title="Water"
-        className="top-window"
-        aside={
-          <>
-            Ratio <strong>{formatRatio(doseGrams, values.waterGrams)}</strong>
-          </>
-        }
-      >
+      <Window title="Water" className="top-window">
         <div className="grid-2">
           <NumberBox
             label="Quantity"
@@ -54,7 +45,8 @@ export default function FilterFields({ values, onChange, doseGrams }) {
             allowDeselect={false}
           />
 
-          <div className="bloom-grid" style={{ '--bloom-count': values.bloomCount }}>
+          {/* One row per bloom, then the pour time (seconds only). */}
+          <div className="bloom-grid" style={{ '--bloom-count': values.bloomCount + 1 }}>
             {values.blooms.slice(0, values.bloomCount).map((bloom, i) => (
               <Fragment key={i}>
                 <span className="bloom-index" aria-hidden="true">
@@ -73,11 +65,24 @@ export default function FilterFields({ values, onChange, doseGrams }) {
                   aria-label={`Bloom ${i + 1} time (seconds)`}
                   unit="s"
                   {...dragProps(DRAG.bloomSeconds)}
+                  duration
                   value={bloom.seconds}
                   onChange={setBloom(i, 'seconds')}
                 />
               </Fragment>
             ))}
+            <span className="field-label pour-time-label">Pour time</span>
+            <div className="pour-time-cell">
+              <NumberBox
+                size="sm"
+                aria-label="Pour time (seconds)"
+                unit="s"
+                {...dragProps(DRAG.pourSeconds)}
+                duration
+                value={values.pourSeconds}
+                onChange={set('pourSeconds')}
+              />
+            </div>
           </div>
 
           <ChipGroup label="Pour type" inline options={POUR_TYPES} value={values.pourType} onChange={set('pourType')} />
@@ -88,6 +93,7 @@ export default function FilterFields({ values, onChange, doseGrams }) {
             size="sm"
             unit="s"
             {...dragProps(DRAG.drawdownSeconds)}
+            duration
             value={values.drawdownSeconds}
             onChange={set('drawdownSeconds')}
           />

@@ -26,4 +26,8 @@ export const createBrew = (brew) => request('/brews', { method: 'POST', body: JS
 export const patchNotes = (id, notes) =>
   request(`/brews/${id}`, { method: 'PATCH', body: JSON.stringify({ notes }) });
 
+/** Replaces a brew's settings (everything but its notes, id and date). */
+export const putBrew = (id, brew) =>
+  request(`/brews/${id}`, { method: 'PUT', body: JSON.stringify(brew) });
+
 export const removeBrew = (id) => request(`/brews/${id}`, { method: 'DELETE' });

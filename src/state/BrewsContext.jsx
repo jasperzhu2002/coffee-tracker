@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { createBrew, fetchBrews, patchNotes, removeBrew } from '../api/brews';
+import { createBrew, fetchBrews, patchNotes, putBrew, removeBrew } from '../api/brews';
 
 const BrewsContext = createContext(null);
 
@@ -28,6 +28,13 @@ export function BrewsProvider({ children }) {
   const addBrew = useCallback(async (brew) => {
     const saved = await createBrew(brew);
     setBrews((prev) => [saved, ...prev]);
+    return saved;
+  }, []);
+
+  /** Saves edited settings; resolves with the saved brew, rejects if the server refuses them. */
+  const updateBrew = useCallback(async (id, brew) => {
+    const saved = await putBrew(id, brew);
+    setBrews((prev) => prev.map((b) => (b.id === id ? saved : b)));
     return saved;
   }, []);
 
@@ -72,8 +79,8 @@ export function BrewsProvider({ children }) {
   const clearError = useCallback(() => setError(null), []);
 
   const value = useMemo(
-    () => ({ brews, loading, error, clearError, reload, addBrew, updateNotes, deleteBrew }),
-    [brews, loading, error, clearError, reload, addBrew, updateNotes, deleteBrew],
+    () => ({ brews, loading, error, clearError, reload, addBrew, updateBrew, updateNotes, deleteBrew }),
+    [brews, loading, error, clearError, reload, addBrew, updateBrew, updateNotes, deleteBrew],
   );
 
   return <BrewsContext.Provider value={value}>{children}</BrewsContext.Provider>;

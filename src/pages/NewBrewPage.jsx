@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import ModeToggle from '../components/ModeToggle';
 import BrewForm from '../components/form/BrewForm';
 import { BREW_TYPES, isBrewType } from '../constants/brewTypes';
 import { useBrews } from '../state/BrewsContext';
+import useNoScroll from '../hooks/useNoScroll';
 
 export default function NewBrewPage() {
   const { brews, loading, addBrew } = useBrews();
@@ -23,11 +24,7 @@ export default function NewBrewPage() {
   const [params, setParams] = useSearchParams();
   const mode = isBrewType(params.get('mode')) ? params.get('mode') : BREW_TYPES.FILTER;
 
-  // The add screen never scrolls: lock the document while it's open.
-  useEffect(() => {
-    document.documentElement.classList.add('no-scroll');
-    return () => document.documentElement.classList.remove('no-scroll');
-  }, []);
+  useNoScroll();
 
   async function handleSubmit(brew) {
     setSaving(true);

@@ -1,7 +1,10 @@
 import { BREW_TYPES, BREW_TYPE_LABELS } from '../constants/brewTypes';
 
-/** Folder-style Filter | Espresso tabs. `trailing` renders at the right end of the tab bar. */
-export default function ModeToggle({ value, onChange, trailing }) {
+/**
+ * Folder-style Filter | Espresso tabs. `trailing` renders at the right end of the tab bar.
+ * `locked` shows the tabs but only the current one can be picked (editing a saved brew).
+ */
+export default function ModeToggle({ value, onChange, trailing, locked = false }) {
   return (
     <nav className="tabbar">
       <div className="tabs" role="tablist" aria-label="Brew type">
@@ -12,7 +15,8 @@ export default function ModeToggle({ value, onChange, trailing }) {
             role="tab"
             aria-selected={value === type}
             className="tab"
-            onClick={() => onChange(type)}
+            disabled={locked && value !== type}
+            onClick={() => onChange?.(type)}
           >
             {BREW_TYPE_LABELS[type]}
           </button>

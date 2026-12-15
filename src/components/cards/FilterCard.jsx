@@ -1,5 +1,5 @@
 import Stat from '../ui/Stat';
-import { coffeeName, formatDate, formatDuration, formatValue } from '../../utils/format';
+import { coffeeName, formatDate, formatSeconds, formatValue } from '../../utils/format';
 
 export default function FilterCard({ brew, onClick }) {
   const tags = [brew.pourType, brew.pourMotion].filter(Boolean);
@@ -24,7 +24,7 @@ export default function FilterCard({ brew, onClick }) {
         <Stat label="Dose" value={formatValue(brew.doseGrams, 'g')} />
         <Stat label="Water" value={formatValue(brew.waterGrams, 'g')} />
         <Stat label="Temp" value={formatValue(brew.waterTempC, '°')} />
-        <Stat label="Time" value={formatDuration(brew.drawdownSeconds)} />
+        <Stat label="Time" value={formatSeconds(brew.drawdownSeconds)} />
       </span>
       {brew.notes && <span className="card-notes">“{brew.notes}”</span>}
     </button>

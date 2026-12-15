@@ -30,6 +30,7 @@ export const TYPE_DEFAULTS = {
     bloomCount: 1,
     // Always holds MAX_BLOOMS entries so lowering the count and raising it again keeps values.
     blooms: Array.from({ length: MAX_BLOOMS }, () => ({ waterGrams: '', seconds: '' })),
+    pourSeconds: '', // time spent pouring after the blooms
     pourType: '',
     pourMotion: '',
     drawdownSeconds: '',
@@ -45,7 +46,7 @@ export const TYPE_DEFAULTS = {
 /** Keys holding numbers, so form strings are converted on save. */
 export const NUMERIC_FIELDS = {
   common: ['doseGrams'],
-  [BREW_TYPES.FILTER]: ['waterGrams', 'waterTempC', 'drawdownSeconds'],
+  [BREW_TYPES.FILTER]: ['waterGrams', 'waterTempC', 'pourSeconds', 'drawdownSeconds'],
   [BREW_TYPES.ESPRESSO]: ['preinfusionSeconds', 'yieldGrams', 'waterTempC', 'shotTimeSeconds'],
 };
 
@@ -64,6 +65,7 @@ export const DRAG = {
   waterTempC: { step: 1, max: 100, start: 93 },
   bloomWater: { step: 1, max: 500, start: 45 },
   bloomSeconds: { step: 1, max: 300, start: 30 },
+  pourSeconds: { step: 1, max: 900, start: 60 },
   drawdownSeconds: { step: 1, max: 900, start: 180 },
   preinfusionSeconds: { step: 1, max: 60, start: 5 },
   yieldGrams: { step: 0.1, max: 200, start: 36 },

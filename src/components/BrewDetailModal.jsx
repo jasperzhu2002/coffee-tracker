@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Modal from './ui/Modal';
 import { BREW_TYPES } from '../constants/brewTypes';
 import { useBrews } from '../state/BrewsContext';
-import { formatDateTime, formatDuration, formatRatio, formatValue } from '../utils/format';
+import { formatDateTime, formatFlowRate, formatRatio, formatSeconds, formatValue } from '../utils/format';
 
 /** Detail sections mirror the sections of the add-brew form. */
 const commonSections = (b) => [
@@ -18,6 +19,15 @@ const commonSections = (b) => [
   },
 ];
 
+/** Worked-out numbers, shown first. */
+const SUMMARY_ROWS = {
+  [BREW_TYPES.FILTER]: (b) => [
+    ['Ratio', formatRatio(b.doseGrams, b.waterGrams)],
+    ['Avg flow rate', formatFlowRate(b)],
+  ],
+  [BREW_TYPES.ESPRESSO]: (b) => [['Ratio', formatRatio(b.doseGrams, b.yieldGrams)]],
+};
+
 const TYPE_SECTIONS = {
   [BREW_TYPES.FILTER]: (b) => [
     {
@@ -25,7 +35,6 @@ const TYPE_SECTIONS = {
       rows: [
         ['Quantity', formatValue(b.waterGrams, 'g')],
         ['Temperature', formatValue(b.waterTempC, '°C')],
-        ['Ratio', formatRatio(b.doseGrams, b.waterGrams)],
       ],
     },
     {
@@ -34,11 +43,12 @@ const TYPE_SECTIONS = {
         ['Blooms', formatValue(b.bloomCount)],
         ...(b.blooms ?? []).map((bloom, i) => [
           `Bloom #${i + 1}`,
-          `${formatValue(bloom.waterGrams, 'g')} · ${formatValue(bloom.seconds, 's')}`,
+          `${formatValue(bloom.waterGrams, 'g')} · ${formatSeconds(bloom.seconds)}`,
         ]),
+        ['Pour time', formatSeconds(b.pourSeconds)],
         ['Pour type', formatValue(b.pourType)],
         ['Pour motion', formatValue(b.pourMotion)],
-        ['Draw down', formatDuration(b.drawdownSeconds)],
+        ['Draw down', formatSeconds(b.drawdownSeconds)],
       ],
     },
   ],
@@ -46,11 +56,10 @@ const TYPE_SECTIONS = {
     {
       title: 'Extraction',
       rows: [
-        ['Pre-infusion', formatValue(b.preinfusionSeconds, 's')],
+        ['Pre-infusion', formatSeconds(b.preinfusionSeconds)],
         ['Yield', formatValue(b.yieldGrams, 'g')],
         ['Temperature', formatValue(b.waterTempC, '°C')],
-        ['Time', formatValue(b.shotTimeSeconds, 's')],
-        ['Ratio', formatRatio(b.doseGrams, b.yieldGrams)],
+        ['Time', formatSeconds(b.shotTimeSeconds)],
       ],
     },
   ],
@@ -58,26 +67,28 @@ const TYPE_SECTIONS = {
 
 export default function BrewDetailModal({ brew, onClose }) {
   const { updateNotes } = useBrews();
+  const navigate = useNavigate();
   const [draft, setDraft] = useState(brew.notes ?? '');
-  const [editing, setEditing] = useState(!brew.notes);
-  const focusOnEdit = useRef(false);
-  const textareaRef = useRef(null);
 
-  useEffect(() => {
-    if (editing && focusOnEdit.current) textareaRef.current?.focus();
-  }, [editing]);
+  function saveNotes() {
+    if (draft.trim() !== (brew.notes ?? '')) updateNotes(brew.id, draft.trim());
+  }
 
   function handleEdit() {
-    focusOnEdit.current = true;
-    setEditing(true);
+    saveNotes();
+    navigate(`/edit/${brew.id}`);
   }
 
   function handleConfirm() {
-    if (draft !== (brew.notes ?? '')) updateNotes(brew.id, draft.trim());
+    saveNotes();
     onClose();
   }
 
-  const sections = [...commonSections(brew), ...TYPE_SECTIONS[brew.type](brew)];
+  const sections = [
+    { title: 'Brew', rows: SUMMARY_ROWS[brew.type](brew) },
+    ...commonSections(brew),
+    ...TYPE_SECTIONS[brew.type](brew),
+  ];
 
   return (
     <Modal
@@ -86,7 +97,7 @@ export default function BrewDetailModal({ brew, onClose }) {
       onClose={onClose}
       footer={
         <>
-          <button type="button" className="btn btn-secondary" onClick={handleEdit} disabled={editing}>
+          <button type="button" className="btn btn-secondary" onClick={handleEdit}>
             Edit
           </button>
           <button type="button" className="btn btn-primary" onClick={handleConfirm}>
@@ -115,12 +126,10 @@ export default function BrewDetailModal({ brew, onClose }) {
         </label>
         <textarea
           id="brew-notes"
-          ref={textareaRef}
           className="notes-input"
           rows={5}
           value={draft}
-          readOnly={!editing}
-          placeholder={editing ? 'How did it taste? What would you change?' : ''}
+          placeholder="How did it taste? What would you change?"
           onChange={(e) => setDraft(e.target.value)}
         />
       </section>

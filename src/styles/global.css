@@ -191,6 +191,11 @@ html.no-scroll body {
   cursor: pointer;
 }
 
+.tab:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
 .tab[aria-selected='true'] {
   z-index: 1;
   padding-top: 10px;
@@ -881,11 +886,6 @@ html.no-scroll body {
   resize: vertical;
 }
 
-.notes-input:read-only {
-  background: var(--panel);
-  box-shadow: none;
-}
-
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -1079,4 +1079,19 @@ html.no-scroll body {
 .pour-window .bloom-grid {
   grid-auto-rows: 1fr;
   align-items: stretch;
+}
+
+/* Pour time sits under the blooms: one seconds box across both columns. */
+.pour-time-cell {
+  display: flex;
+  grid-column: 2 / -1;
+  min-width: 0;
+}
+
+.pour-time-cell > .field {
+  flex: 1;
+}
+
+.pour-time-label {
+  align-self: center;
 }

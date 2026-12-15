@@ -52,7 +52,7 @@ function pickAsFormValues(defaults, brew) {
   return out;
 }
 
-/** Form state for one type, pre-filled from that type's most recent brew if there is one. */
+/** Form state for one type, pre-filled from the given brew (latest of that type, or the one being edited). */
 function initialValues(type, latestBrew) {
   if (!latestBrew) return { common: COMMON_DEFAULTS, specific: TYPE_DEFAULTS[type] };
 
@@ -62,7 +62,7 @@ function initialValues(type, latestBrew) {
     specific.blooms = TYPE_DEFAULTS[type].blooms.map((blank, i) =>
       saved[i] ? { waterGrams: saved[i].waterGrams ?? '', seconds: saved[i].seconds ?? '' } : blank,
     );
-    specific.bloomCount = Math.min(Math.max(saved.length, 1), MAX_BLOOMS);
+    specific.bloomCount = Math.min(Math.max(latestBrew.bloomCount || saved.length, 1), MAX_BLOOMS);
   }
   return { common: pickAsFormValues(COMMON_DEFAULTS, latestBrew), specific };
 }
@@ -72,7 +72,14 @@ function initialValues(type, latestBrew) {
  * Each type keeps its own values (pre-filled from its latest brew), so switching tabs
  * shows that type's settings and doesn't wipe what was typed.
  */
-export default function BrewForm({ type, latestByType = {}, onSubmit, saving = false, error = null }) {
+export default function BrewForm({
+  type,
+  latestByType = {},
+  onSubmit,
+  saving = false,
+  error = null,
+  submitLabel = 'Confirm',
+}) {
   const [valuesByType, setValuesByType] = useState(() =>
     Object.fromEntries(Object.values(BREW_TYPES).map((t) => [t, initialValues(t, latestByType[t])])),
   );
@@ -146,7 +153,7 @@ export default function BrewForm({ type, latestByType = {}, onSubmit, saving = f
           </div>
         </Window>
 
-        <TypeFields values={specific} onChange={setSpecificField} doseGrams={common.doseGrams} />
+        <TypeFields values={specific} onChange={setSpecificField} />
       </div>
 
       <div className="page-footer">
@@ -156,7 +163,7 @@ export default function BrewForm({ type, latestByType = {}, onSubmit, saving = f
           </p>
         )}
         <button type="submit" className="btn btn-primary btn-block" disabled={saving}>
-          {saving ? 'Saving…' : 'Confirm'}
+          {saving ? 'Saving…' : submitLabel}
         </button>
       </div>
     </form>

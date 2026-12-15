@@ -52,6 +52,11 @@ function supabaseStore(url, key) {
     async insert(brew) {
       return fromRow(check(await table().insert(toRow(brew)).select().single()));
     },
+    /** Replaces a brew's settings; returns it, or null if no brew has that id. */
+    async update(id, brew) {
+      const rows = check(await table().update(toRow(brew)).eq('id', id).select());
+      return rows[0] ? fromRow(rows[0]) : null;
+    },
     /** Returns the updated brew, or null if no brew has that id. */
     async updateNotes(id, notes) {
       const rows = check(await table().update({ notes }).eq('id', id).select());
@@ -82,6 +87,12 @@ async function memoryStore() {
     async insert(brew) {
       const row = { ...toRow(brew), id: crypto.randomUUID(), created_at: new Date().toISOString() };
       rows.push(row);
+      return fromRow(row);
+    },
+    async update(id, brew) {
+      const row = rows.find((r) => r.id === id);
+      if (!row) return null;
+      Object.assign(row, toRow(brew));
       return fromRow(row);
     },
     async updateNotes(id, notes) {

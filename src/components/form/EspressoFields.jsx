@@ -1,27 +1,19 @@
 import Window from '../ui/Window';
 import NumberBox from '../ui/NumberBox';
 import { DRAG, dragProps } from '../../constants/brewTypes';
-import { formatRatio } from '../../utils/format';
 
-export default function EspressoFields({ values, onChange, doseGrams }) {
+export default function EspressoFields({ values, onChange }) {
   const set = (name) => (value) => onChange(name, value);
 
   return (
-    <Window
-      title="Extraction"
-      className="window--grow extraction-window"
-      aside={
-        <>
-          Ratio <strong>{formatRatio(doseGrams, values.yieldGrams)}</strong>
-        </>
-      }
-    >
+    <Window title="Extraction" className="window--grow extraction-window">
       <div className="stack-sm">
         <NumberBox
           label="Pre-infusion"
           size="md"
           unit="s"
           {...dragProps(DRAG.preinfusionSeconds)}
+          duration
           value={values.preinfusionSeconds}
           onChange={set('preinfusionSeconds')}
         />
@@ -46,6 +38,7 @@ export default function EspressoFields({ values, onChange, doseGrams }) {
           size="md"
           unit="s"
           {...dragProps(DRAG.shotTimeSeconds)}
+          duration
           value={values.shotTimeSeconds}
           onChange={set('shotTimeSeconds')}
         />

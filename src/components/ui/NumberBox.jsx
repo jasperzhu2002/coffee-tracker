@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from 'react';
+import { formatClock, parseClock } from '../../utils/format';
 
 const PX_PER_STEP = 12; // finger/mouse travel for one step at slow speed (12 = half as sensitive as 6)
 const DRAG_THRESHOLD = 5; // px of movement before a press counts as a drag
@@ -11,6 +12,8 @@ const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
  * Big "XX" value box with a folded corner.
  * Tap to type; press and drag up/down to change it like an endless scroll wheel
  * (drag faster to move in bigger jumps). Works with a finger or a mouse.
+ * With `duration`, the value is seconds and shows as m:ss from one minute up
+ * (70 -> "1:10"); you can type either "70" or "1:10".
  */
 export default function NumberBox({
   label,
@@ -25,6 +28,7 @@ export default function NumberBox({
   min = 0,
   max = 9999,
   dragStart = 0,
+  duration = false,
   ...rest
 }) {
   const id = useId();
@@ -32,7 +36,11 @@ export default function NumberBox({
   const dragRef = useRef(null);
   const suppressClick = useRef(false);
   const [dragging, setDragging] = useState(false);
-  const isNumber = type === 'number';
+  // While typing a duration, the text as typed (so "1:" isn't reformatted mid-entry).
+  const [editText, setEditText] = useState(null);
+  const isNumber = type === 'number' && !duration;
+  const shown = duration ? (editText ?? formatClock(value)) : (value ?? '');
+  const isMinutes = duration && Number(value) >= 60;
   const decimals = decimalsOf(step);
 
   function handlePointerDown(e) {
@@ -65,7 +73,7 @@ export default function NumberBox({
       return;
     }
 
-    const dy = d.lastY - e.clientY; // up is positive
+    const dy = e.clientY - d.lastY; // down is positive: dragging down raises the value
     const speed = Math.abs(dy) / Math.max(1, e.timeStamp - d.lastT); // px per ms
     const accel = speed < 0.4 ? 1 : Math.min(MAX_ACCEL, 1 + (speed - 0.4) * 6);
     d.steps += (dy / PX_PER_STEP) * accel;
@@ -121,18 +129,27 @@ export default function NumberBox({
           ref={inputRef}
           id={id}
           className="number-input"
-          type={type}
-          inputMode={isNumber ? 'decimal' : 'text'}
+          type={isNumber ? 'number' : 'text'}
+          inputMode={isNumber ? 'decimal' : duration ? 'numeric' : 'text'}
           step={isNumber ? step : undefined}
           min={isNumber ? min : undefined}
           max={isNumber ? max : undefined}
           placeholder={placeholder}
-          value={value ?? ''}
-          onChange={(e) => onChange(e.target.value)}
-          onFocus={(e) => e.target.select()}
+          value={shown}
+          onChange={(e) => {
+            if (!duration) return onChange(e.target.value);
+            setEditText(e.target.value);
+            const seconds = parseClock(e.target.value);
+            if (seconds !== null) onChange(seconds === '' ? '' : String(seconds));
+          }}
+          onFocus={(e) => {
+            if (duration) setEditText(shown);
+            e.target.select();
+          }}
+          onBlur={() => setEditText(null)}
           {...rest}
         />
-        {unit && <span className="number-unit">{unit}</span>}
+        {unit && <span className="number-unit">{isMinutes ? 'min' : unit}</span>}
       </div>
     </div>
   );
