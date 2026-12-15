@@ -9,7 +9,7 @@ const decimalsOf = (step) => (String(step).split('.')[1] ?? '').length;
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 
 /**
- * Big "XX" value box with a folded corner.
+ * Big "XX" value box.
  * Tap to type; press and drag up/down to change it like an endless scroll wheel
  * (drag faster to move in bigger jumps). Works with a finger or a mouse.
  * With `duration`, the value is seconds and shows as m:ss from one minute up
@@ -118,7 +118,7 @@ export default function NumberBox({
         </label>
       )}
       <div
-        className={`box dogear number-box${dragging ? ' is-dragging' : ''}`}
+        className={`box number-box${dragging ? ' is-dragging' : ''}`}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerEnd}

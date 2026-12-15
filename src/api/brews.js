@@ -1,4 +1,4 @@
-/** Small client for the brews API (server/index.js locally, /api functions when deployed). */
+/** Small client for the brews API (the Vercel functions in api/). */
 
 // Kept in memory only, so every page load asks for the password again.
 let password = '';

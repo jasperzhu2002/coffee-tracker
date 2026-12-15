@@ -3,7 +3,7 @@ import { coffeeName, formatDate, formatSeconds, formatValue } from '../../utils/
 
 export default function EspressoCard({ brew, onClick }) {
   return (
-    <button type="button" className="card dogear" onClick={onClick}>
+    <button type="button" className="card" onClick={onClick}>
       <span className="card-meta">
         <span>{formatDate(brew.createdAt)}</span>
       </span>

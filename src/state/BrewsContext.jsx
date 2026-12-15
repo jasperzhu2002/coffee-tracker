@@ -79,8 +79,8 @@ export function BrewsProvider({ children }) {
   const clearError = useCallback(() => setError(null), []);
 
   const value = useMemo(
-    () => ({ brews, loading, error, clearError, reload, addBrew, updateBrew, updateNotes, deleteBrew }),
-    [brews, loading, error, clearError, reload, addBrew, updateBrew, updateNotes, deleteBrew],
+    () => ({ brews, loading, error, clearError, addBrew, updateBrew, updateNotes, deleteBrew }),
+    [brews, loading, error, clearError, addBrew, updateBrew, updateNotes, deleteBrew],
   );
 
   return <BrewsContext.Provider value={value}>{children}</BrewsContext.Provider>;

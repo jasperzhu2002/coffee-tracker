@@ -5,7 +5,7 @@ export default function FilterCard({ brew, onClick }) {
   const tags = [brew.pourType, brew.pourMotion].filter(Boolean);
 
   return (
-    <button type="button" className="card dogear" onClick={onClick}>
+    <button type="button" className="card" onClick={onClick}>
       <span className="card-meta">
         <span>{formatDate(brew.createdAt)}</span>
         {tags.length > 0 && (

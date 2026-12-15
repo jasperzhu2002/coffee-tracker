@@ -69,60 +69,14 @@ function supabaseStore(url, key) {
   };
 }
 
-/** Local-only fallback so the app runs before Supabase is set up. Data resets on restart. */
-async function memoryStore() {
-  const { default: mockBrews } = await import('../../src/state/mockBrews.js');
-  let rows = mockBrews.map((b) => ({
-    ...toRow(b),
-    id: crypto.randomUUID(),
-    created_at: new Date(`${b.createdAt}Z`).toISOString(), // same times as supabase/seed.sql
-    notes: b.notes ?? '',
-  }));
-  const sorted = () => [...rows].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+let store;
 
-  return {
-    async list() {
-      return sorted().map(fromRow);
-    },
-    async insert(brew) {
-      const row = { ...toRow(brew), id: crypto.randomUUID(), created_at: new Date().toISOString() };
-      rows.push(row);
-      return fromRow(row);
-    },
-    async update(id, brew) {
-      const row = rows.find((r) => r.id === id);
-      if (!row) return null;
-      Object.assign(row, toRow(brew));
-      return fromRow(row);
-    },
-    async updateNotes(id, notes) {
-      const row = rows.find((r) => r.id === id);
-      if (!row) return null;
-      row.notes = notes;
-      return fromRow(row);
-    },
-    async remove(id) {
-      const before = rows.length;
-      rows = rows.filter((r) => r.id !== id);
-      return rows.length < before;
-    },
-  };
-}
-
-let storePromise;
-
-/** The brews store: Supabase when configured, otherwise in-memory (local dev only). */
-export function getStore() {
-  if (!storePromise) {
+/** The Supabase brews store, created on first use. */
+export async function getStore() {
+  if (!store) {
     const { SUPABASE_URL, SUPABASE_SECRET_KEY } = process.env;
-    if (SUPABASE_URL && SUPABASE_SECRET_KEY) {
-      storePromise = Promise.resolve(supabaseStore(SUPABASE_URL, SUPABASE_SECRET_KEY));
-    } else if (process.env.VERCEL) {
-      storePromise = Promise.reject(new Error('SUPABASE_URL and SUPABASE_SECRET_KEY must be set'));
-    } else {
-      console.warn('[api] SUPABASE_URL / SUPABASE_SECRET_KEY not set: using an in-memory store (data resets on restart).');
-      storePromise = memoryStore();
-    }
+    if (!SUPABASE_URL || !SUPABASE_SECRET_KEY) throw new Error('SUPABASE_URL and SUPABASE_SECRET_KEY must be set');
+    store = supabaseStore(SUPABASE_URL, SUPABASE_SECRET_KEY);
   }
-  return storePromise;
+  return store;
 }

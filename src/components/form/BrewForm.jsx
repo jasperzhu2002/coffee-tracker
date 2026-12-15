@@ -117,7 +117,7 @@ export default function BrewForm({
           <div className="coffee-grid">
             <div className="field">
               <span className="field-label">Type</span>
-              <div className="box dogear type-box">
+              <div className="box type-box">
                 <input
                   className="pill-input"
                   aria-label="Roaster"

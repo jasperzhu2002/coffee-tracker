@@ -23,7 +23,7 @@ export default function LoginPage({ onUnlock }) {
   }
 
   return (
-    <form className="page login-page" onSubmit={handleSubmit}>
+    <form className="page" onSubmit={handleSubmit}>
       <main className="page-body login-body">
         <Window title="Coffee Tracker">
           <div className="stack-sm">

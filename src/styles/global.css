@@ -215,17 +215,14 @@ html.no-scroll body {
   text-transform: uppercase;
 }
 
-/* ---------- Boxes, windows, the folded corner ---------------------------- */
+/* ---------- Boxes and windows --------------------------------------------- */
 
+/* position: relative anchors the unit labels inside number boxes. */
 .box {
+  position: relative;
   background: var(--paper);
   border: var(--border);
   box-shadow: var(--shadow-sm);
-}
-
-/* Boxes are plain blocks (no folded corner); this keeps them the anchor for the unit labels. */
-.dogear {
-  position: relative;
 }
 
 .window {
@@ -595,6 +592,7 @@ html.no-scroll body {
 }
 
 .card {
+  position: relative;
   display: flex;
   width: 100%;
   min-height: 150px;

@@ -6,13 +6,6 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],
       "port": 5173
-    },
-    {
-      "name": "dev-memory",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
-      "env": { "SUPABASE_URL": "", "SUPABASE_SECRET_KEY": "", "APP_PASSWORD": "local-test" },
-      "port": 5173
     }
   ]
 }

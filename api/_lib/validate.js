@@ -1,7 +1,7 @@
 import { MAX_BLOOMS, NUMERIC_FIELDS, TYPE_DEFAULTS, isBrewType } from '../../src/constants/brewTypes.js';
 
 const MAX_TEXT = 200;
-export const MAX_NOTES = 2000;
+const MAX_NOTES = 2000;
 const TEXT_FIELDS = ['grinder', 'roaster', 'region', 'grindSetting', 'pourType', 'pourMotion'];
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
